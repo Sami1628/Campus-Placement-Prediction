@@ -4,100 +4,256 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Student Placement Prediction</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <header>
-            <h1>Student Placement Prediction</h1>
-            <p>Enter your academic details to explore your placement prediction.</p>
-        </header>
+    <header>
+        <h1>Student Placement Prediction</h1>
+        <p>Complete the student information and placement assessment.</p>
+    </header>
 
-        <form action="/predict" method="POST">
 
-            <div class="form-group">
-                <label for="cgpa">CGPA</label>
-                <input type="number" id="cgpa" name="cgpa"
-                       min="0" max="10" step="0.01" placeholder="Enter CGPA" required>
-            </div>
+    <!-- STEP 1: STUDENT INFORMATION -->
+    {% if step == "student" %}
 
-            <div class="form-group">
-                <label for="aptitude">Aptitude Score</label>
-                <input type="number" id="aptitude" name="aptitude"
-                       min="0" max="100" placeholder="Enter aptitude score" required>
-            </div>
+    <form action="/student-details" method="POST">
 
-            <div class="form-group">
-                <label for="communication">Communication Skills</label>
-                <input type="number" id="communication" name="communication"
-                       min="1" max="10" placeholder="Rate from 1 to 10" required>
-            </div>
-
-            <div class="form-group">
-                <label for="technical">Technical Skills</label>
-                <input type="number" id="technical" name="technical"
-                       min="1" max="10" placeholder="Rate from 1 to 10" required>
-            </div>
-
-            <div class="form-group">
-                <label for="internship">Internship</label>
-                <select id="internship" name="internship" required>
-                    <option value="">Select an option</option>
-                    <option value="1">Yes</option>
-                    <option value="0">No</option>
-                </select>
-            </div>
-
-            <button type="submit">Predict Placement</button>
-
-        </form>
-
-        {% if error %}
-        <div class="error">
-            <h3>Input Error</h3>
-            <p>{{ error }}</p>
-        </div>
-        {% endif %}
-
-        {% if result %}
-        <div class="result">
-            <h2>Prediction Result</h2>
-            <h3>{{ result }}</h3>
-
-            <p>Model-estimated probability</p>
-
-            <div class="probability">
-                {{ probability }}%
-            </div>
+        <div class="section-heading">
+            <h2>01. Student Information</h2>
+            <p>Enter your personal and academic details.</p>
         </div>
 
-        <div class="student-details">
-            <h2>Student Details</h2>
-
-            {% for key, value in student_details.items() %}
-            <p>
-                <strong>{{ key }}</strong>
-                <span>{{ value }}</span>
-            </p>
-            {% endfor %}
+        <div class="form-group">
+            <label for="student_name">Student Name</label>
+            <input type="text" id="student_name" name="student_name"
+                   placeholder="Enter your full name" maxlength="100" required>
         </div>
-        {% endif %}
 
-        <div class="disclaimer">
-            <h3>Disclaimer</h3>
-            <p>
-                This project uses a synthetic dataset containing artificially
-                generated student records. Predictions are for educational
-                and demonstration purposes only. They do not represent actual
-                placement outcomes or guarantee employment.
-            </p>
+        <div class="form-group">
+            <label for="department">Department</label>
+            <select id="department" name="department" required>
+                <option value="">Select Department</option>
+                <option value="Computer Science and Engineering">Computer Science and Engineering</option>
+                <option value="Electronics and Communication Engineering">Electronics and Communication Engineering</option>
+                <option value="Electrical and Electronics Engineering">Electrical and Electronics Engineering</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="branch">Branch / Specialization</label>
+            <select id="branch" name="branch" required>
+                <option value="">Select Branch</option>
+                <option value="General">General</option>
+                <option value="Artificial Intelligence and Machine Learning">Artificial Intelligence and Machine Learning</option>
+                <option value="Data Science">Data Science</option>
+                <option value="Cyber Security">Cyber Security</option>
+                <option value="Internet of Things">Internet of Things</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="passing_year">Year of Passing</label>
+            <input type="date" id="passing_year" name="passing_year"
+                   min="2020-01-01" max="2035-12-31" required>
+        </div>
+
+        <button type="submit">Submit Student Details</button>
+
+    </form>
+
+    {% endif %}
+
+
+    <!-- STEP 2: PLACEMENT ASSESSMENT -->
+    {% if step == "assignment" %}
+
+    <form action="/predict" method="POST">
+
+        <div class="section-heading">
+            <h2>02. Placement Assessment</h2>
+            <p>Enter your academic performance and skill details.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="cgpa">CGPA</label>
+            <input type="number" id="cgpa" name="cgpa"
+                   min="0" max="10" step="0.01"
+                   placeholder="Enter CGPA (0–10)" required>
+        </div>
+
+        <div class="form-group">
+            <label for="aptitude">Aptitude Score</label>
+            <input type="number" id="aptitude" name="aptitude"
+                   min="0" max="100"
+                   placeholder="Enter aptitude score (0–100)" required>
+        </div>
+
+        <div class="form-group">
+            <label for="communication">Communication Skills</label>
+            <input type="number" id="communication" name="communication"
+                   min="1" max="10"
+                   placeholder="Rate from 1 to 10" required>
+        </div>
+
+        <div class="form-group">
+            <label for="technical">Technical Skills</label>
+            <input type="number" id="technical" name="technical"
+                   min="1" max="10"
+                   placeholder="Rate from 1 to 10" required>
+        </div>
+
+        <div class="form-group">
+            <label for="internship">Internship Experience</label>
+            <select id="internship" name="internship" required>
+                <option value="">Select an option</option>
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+            </select>
+        </div>
+
+        <button type="submit">Submit Assignment Details</button>
+
+    </form>
+
+    {% endif %}
+
+
+    <!-- ERROR MESSAGE -->
+    {% if error %}
+
+    <div class="error">
+        <h3>Input Error</h3>
+        <p>{{ error }}</p>
+    </div>
+
+    {% endif %}
+
+
+    <!-- FINAL PREDICTION RESULT -->
+    {% if result %}
+
+    <div class="result">
+
+        <h2>Prediction Summary</h2>
+
+        <h3>{{ result }}</h3>
+
+        <p>Model-estimated probability</p>
+
+        <div class="probability">
+            {{ probability }}%
+        </div>
+
+        <!-- VISUAL PROBABILITY BAR -->
+        <div class="probability-bar-container">
+
+            <div class="probability-bar"
+                 style="width: {{ probability }}%;">
+            </div>
+
+        </div>
+
+        <p class="probability-note">
+            This percentage represents the model's estimated probability
+            for its predicted class, not a verified real-world placement chance.
+        </p>
+
+    </div>
+
+
+    <!-- STUDENT INFORMATION BLOCK -->
+    <div class="student-details">
+
+        <h2>01. Student Information</h2>
+
+        <div class="details-section">
+
+            <h3>Student Profile</h3>
+
+            <div class="details-grid">
+
+                {% for key, value in student_details.items() %}
+
+                <div class="detail-item">
+                    <span>{{ key }}</span>
+                    <strong>{{ value }}</strong>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
         </div>
 
     </div>
+
+
+    <!-- PLACEMENT ASSESSMENT BLOCK -->
+    <div class="student-details">
+
+        <h2>02. Placement Assessment</h2>
+
+        <div class="details-section">
+
+            <h3>Assessment Details</h3>
+
+            <div class="details-grid">
+
+                {% for key, value in assessment_details.items() %}
+
+                <div class="detail-item">
+                    <span>{{ key }}</span>
+                    <strong>{{ value }}</strong>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- NEW PREDICTION BUTTON -->
+    <div class="new-prediction">
+
+        <a href="/reset">
+            <button type="button">Start New Prediction</button>
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+
+        <h3>Disclaimer</h3>
+
+        <p>
+            This project uses a synthetic dataset containing artificially
+            generated student records. Predictions are for educational
+            and demonstration purposes only. They do not represent actual
+            placement outcomes or guarantee employment.
+        </p>
+
+    </div>
+
+</div>
 
 </body>
 </html>
