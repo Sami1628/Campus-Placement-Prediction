@@ -18,6 +18,20 @@ Users can enter student details and assessment information to receive a predicte
 
 ## ✨ Features
 
+## 📸 Application Screenshots
+
+### 1. Student Information Page
+
+![Student Information](Screenshots/Student_details.pngpng)
+
+### 2. Placement Assessment Page
+
+![Placement Assessment](Screenshots/Assignment_details.png)
+
+### 3. Prediction Result Page
+
+![Prediction Result](Screenshots/Result_details.png)
+
 - Student information form
 - Placement assessment form
 - Machine learning-based prediction
