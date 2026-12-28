@@ -160,7 +160,7 @@ http://127.0.0.1:5000/
 
 The application is deployed on **Render**.
 
-Live URL: https://campus-placement-prediction-9024.onrender.com/
+[Live Website](https://campus-placement-prediction-9024.onrender.com/)
 
 ## 🎯 Project Objective
 
@@ -168,9 +168,11 @@ The objective is to understand the application of machine learning classificatio
 
 ## 👨‍💻 Author
 
-**Shaik Samiulla**
+### Project Note
 
-GitHub: https://github.com/Sami1628
+Built as an educational machine learning project using Python and Flask.
+
+GitHub: [Sami1628](https://github.com/Sami1628)
 
 ---
 
