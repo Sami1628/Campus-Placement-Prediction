@@ -1,9 +1,13 @@
 
+import os
+
 from flask import Flask, render_template, request, redirect, session
 import joblib
 import pandas as pd
 from datetime import datetime
 
+
+# FLASK APPLICATION
 app = Flask(
     __name__,
     template_folder="../templates",
@@ -11,11 +15,26 @@ app = Flask(
     static_url_path="/static"
 )
 
-# Secret key for storing student information between steps
-app.secret_key = "student_placement_prediction_secret_key"
 
-# Load trained Logistic Regression model
-model = joblib.load("models/logistic_regression_500.pkl")
+# SECRET KEY
+# Render will use the SECRET_KEY environment variable.
+# Local development uses the fallback value.
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "local-development-secret-key"
+)
+
+
+# LOAD TRAINED MACHINE LEARNING MODEL
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+MODEL_PATH = os.path.join(
+    BASE_DIR,
+    "models",
+    "logistic_regression_500.pkl"
+)
+
+model = joblib.load(MODEL_PATH)
 
 
 # HOME PAGE
@@ -70,13 +89,16 @@ def student_details():
             selected_date = datetime.strptime(
                 passing_date, "%Y-%m-%d"
             ).date()
+
         except ValueError:
             raise ValueError("Please select a valid passing date.")
 
         if not 2020 <= selected_date.year <= 2035:
-            raise ValueError("Select a passing year between 2020 and 2035.")
+            raise ValueError(
+                "Select a passing year between 2020 and 2035."
+            )
 
-        # Store student information in session
+        # STORE STUDENT INFORMATION IN SESSION
         session["student_details"] = {
             "Student Name": student_name,
             "Department": department,
@@ -84,7 +106,6 @@ def student_details():
             "Year of Passing": selected_date.year
         }
 
-        # Move to assignment section
         return redirect("/assignment")
 
     except (ValueError, TypeError, KeyError) as error:
@@ -103,7 +124,10 @@ def assignment():
     if "student_details" not in session:
         return redirect("/")
 
-    return render_template("index.html", step="assignment")
+    return render_template(
+        "index.html",
+        step="assignment"
+    )
 
 
 # STEP 3: SUBMIT ASSESSMENT AND PREDICT
@@ -114,6 +138,7 @@ def predict():
         return redirect("/")
 
     try:
+
         # GET ASSESSMENT DETAILS
         cgpa = float(request.form["cgpa"])
         aptitude = int(request.form["aptitude"])
@@ -126,16 +151,24 @@ def predict():
             raise ValueError("CGPA must be between 0 and 10.")
 
         if not 0 <= aptitude <= 100:
-            raise ValueError("Aptitude score must be between 0 and 100.")
+            raise ValueError(
+                "Aptitude score must be between 0 and 100."
+            )
 
         if not 1 <= communication <= 10:
-            raise ValueError("Communication skills must be between 1 and 10.")
+            raise ValueError(
+                "Communication skills must be between 1 and 10."
+            )
 
         if not 1 <= technical <= 10:
-            raise ValueError("Technical skills must be between 1 and 10.")
+            raise ValueError(
+                "Technical skills must be between 1 and 10."
+            )
 
         if internship not in [0, 1]:
-            raise ValueError("Please select a valid internship option.")
+            raise ValueError(
+                "Please select a valid internship option."
+            )
 
         # PREPARE DATA FOR ML MODEL
         student = pd.DataFrame([{
@@ -176,7 +209,7 @@ def predict():
             "Internship": "Yes" if internship == 1 else "No"
         }
 
-        # DISPLAY FINAL RESULT AND BOTH DETAIL BLOCKS
+        # DISPLAY FINAL RESULT
         return render_template(
             "index.html",
             result=result,
@@ -197,9 +230,16 @@ def predict():
 # START A NEW PREDICTION
 @app.route("/reset")
 def reset():
+
     session.clear()
     return redirect("/")
 
 
+# LOCAL DEVELOPMENT
 if __name__ == "__main__":
-    app.run(debug=True)
+
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=True
+    )
