@@ -22,7 +22,7 @@ Users can enter student details and assessment information to receive a predicte
 
 ### 1. Student Information Page
 
-![Student Information](Screenshots/Student_details.pngpng)
+![Student Information](Screenshots/Student_details.png)
 
 ### 2. Placement Assessment Page
 
